@@ -1,0 +1,54 @@
+{% extends 'events/base.html' %}
+{% block title %}Main Dashboard{% endblock %}
+
+{% block content %}
+<h2>Main Admin Dashboard</h2>
+
+<div class="mb-4">
+    <a href="{% url 'manage_events' %}" class="btn btn-primary">Events</a>
+    <a href="{% url 'manage_units' %}" class="btn btn-primary">Units</a>
+    <a href="{% url 'manage_users' %}" class="btn btn-primary">Users</a>
+    <a href="{% url 'manage_registrations' %}" class="btn btn-primary">Registrations</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card glass-card p-3">
+            <h4>Total Events</h4>
+            <h2>{{ total_events }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card p-3">
+            <h4>Total Registrations</h4>
+            <h2>{{ total_registrations }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card p-3">
+            <h4>Total Units</h4>
+            <h2>{{ total_units }}</h2>
+        </div>
+    </div>
+</div>
+
+<h4>Latest Registrations</h4>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Center</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reg in latest_registrations %}
+        <tr>
+            <td>{{ reg.event.title }}</td>
+            <td>{{ reg.preferred_center }}</td>
+            <td>{{ reg.registered_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

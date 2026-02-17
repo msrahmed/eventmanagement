@@ -1,0 +1,36 @@
+{% extends "events/base.html" %}
+{% block title %}Add Field to {{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="card mx-auto p-4" style="max-width: 600px;">
+    <h3 class="text-center mb-4">Add Form Field for "{{ event.title }}"</h3>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Field Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Enter field name" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Field Type</label>
+            <select name="field_type" class="form-control" required>
+                <option value="text">Text</option>
+                <option value="long_text">Long Text</option>
+                <option value="number">Number</option>
+                <option value="date">Date</option>
+                <option value="email">Email</option>
+                <option value="file">File / Image</option>
+            </select>
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" name="required" id="required">
+            <label class="form-check-label" for="required">Required</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Add Field</button>
+    </form>
+</div>
+{% endblock %}

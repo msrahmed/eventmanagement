@@ -1,0 +1,205 @@
+{% extends 'events/base.html' %}
+{% block title %}Edit Event{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { background: #f0f4f8; color: #222; }
+    .card { backdrop-filter: blur(12px); background: rgba(255,255,255,0.85); border-radius:1rem; box-shadow:0 8px 24px rgba(0,0,0,0.1); padding:2rem; }
+    .btn-primary { background: linear-gradient(90deg,#4b6cb7,#182848); border:none; color:#fff; }
+    .form-control { background: rgba(255,255,255,0.95); border: 1px solid rgba(0,0,0,0.15); border-radius:0.5rem; }
+    .remove-field { cursor:pointer; font-weight:bold; color:#c00; font-size:18px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 class="mb-4">Edit Event</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" value="{{ event.title }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3">{{ event.description }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ event.date|date:'Y-m-d' }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Image</label>
+            <input type="file" name="image" class="form-control">
+            {% if event.image %}
+                <img src="{{ event.image.url }}" class="mt-2" style="max-height:150px;">
+            {% endif %}
+        </div>
+
+        <hr>
+        <h4>Event Form Fields</h4>
+
+        <div id="form-fields-container">
+
+            {% for field in form_fields %}
+            <div class="row mb-3 align-items-end field-row">
+
+                <div class="col-md-4">
+                    <label class="form-label">Field Name</label>
+                    <input type="text" name="field_name[]" class="form-control"
+                           value="{{ field.name }}" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Type</label>
+                    <select name="field_type[]" class="form-control field-type-select">
+                        <option value="text" {% if field.field_type == 'text' %}selected{% endif %}>Text</option>
+                        <option value="long_text" {% if field.field_type == 'long_text' %}selected{% endif %}>Long Text</option>
+                        <option value="number" {% if field.field_type == 'number' %}selected{% endif %}>Number</option>
+                        <option value="date" {% if field.field_type == 'date' %}selected{% endif %}>Date</option>
+                        <option value="email" {% if field.field_type == 'email' %}selected{% endif %}>Email</option>
+                        <option value="file" {% if field.field_type == 'file' %}selected{% endif %}>File / Image</option>
+                        <option value="select" {% if field.field_type == 'select' %}selected{% endif %}>Select / Dropdown</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Options (comma separated)</label>
+                    <input type="text"
+                           name="field_options[]"
+                           class="form-control field-options-input"
+                           value="{{ field.options|default:'' }}">
+                </div>
+
+                <div class="col-md-1">
+                    <div class="form-check mt-4">
+                        <input type="checkbox"
+                               name="field_required_{{ forloop.counter0 }}"
+                               class="form-check-input"
+                               {% if field.required %}checked{% endif %}>
+                        <label class="form-check-label">Required</label>
+                    </div>
+                </div>
+
+                <div class="col-md-1">
+                    <span class="remove-field">&times;</span>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <button type="button" id="add-field-btn" class="btn btn-secondary mb-3">
+            + Add Field
+        </button>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const container = document.getElementById('form-fields-container');
+    const addBtn = document.getElementById('add-field-btn');
+
+    function updateCheckboxNames() {
+        const rows = document.querySelectorAll('.field-row');
+        rows.forEach((row, index) => {
+            const checkbox = row.querySelector('.form-check-input');
+            checkbox.name = `field_required_${index}`;
+        });
+    }
+
+    function attachRowEvents(row) {
+
+        const select = row.querySelector('.field-type-select');
+        const optionsInput = row.querySelector('.field-options-input');
+
+        function toggleOptions() {
+            if (select.value === 'select') {
+                optionsInput.disabled = false;
+            } else {
+                optionsInput.disabled = true;
+                optionsInput.value = '';
+            }
+        }
+
+        toggleOptions();
+        select.addEventListener('change', toggleOptions);
+
+        row.querySelector('.remove-field').addEventListener('click', function () {
+            row.remove();
+            updateCheckboxNames();
+        });
+    }
+
+    function createFieldRow() {
+
+        const rowCount = document.querySelectorAll('.field-row').length;
+
+        const fieldRow = document.createElement('div');
+        fieldRow.classList.add('row', 'mb-3', 'align-items-end', 'field-row');
+
+        fieldRow.innerHTML = `
+            <div class="col-md-4">
+                <label class="form-label">Field Name</label>
+                <input type="text" name="field_name[]" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Type</label>
+                <select name="field_type[]" class="form-control field-type-select">
+                    <option value="text">Text</option>
+                    <option value="long_text">Long Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                    <option value="email">Email</option>
+                    <option value="file">File / Image</option>
+                    <option value="select">Select / Dropdown</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Options</label>
+                <input type="text" name="field_options[]"
+                       class="form-control field-options-input" disabled>
+            </div>
+
+            <div class="col-md-1">
+                <div class="form-check mt-4">
+                    <input type="checkbox"
+                           name="field_required_${rowCount}"
+                           class="form-check-input" checked>
+                    <label class="form-check-label">Required</label>
+                </div>
+            </div>
+
+            <div class="col-md-1">
+                <span class="remove-field">&times;</span>
+            </div>
+        `;
+
+        container.appendChild(fieldRow);
+        attachRowEvents(fieldRow);
+        updateCheckboxNames();
+    }
+
+    addBtn.addEventListener('click', createFieldRow);
+
+    document.querySelectorAll('.field-row').forEach(row => {
+        attachRowEvents(row);
+    });
+
+    updateCheckboxNames();
+});
+</script>
+{% endblock %}

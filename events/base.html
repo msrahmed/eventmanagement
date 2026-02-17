@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Event Management{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    {% block extra_css %}
+    <style>
+    /* ---------- Global Body ---------- */
+    body {
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        background: #f0f2f5; /* subtle neutral background */
+        color: #333;
+    }
+
+    /* ---------- Glass Cards ---------- */
+    .card {
+        backdrop-filter: blur(8px);
+        background: rgba(255,255,255,0.85);
+        border-radius: 1rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        color: #333;
+        transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+
+    /* ---------- Form Controls ---------- */
+    .form-control {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #ccc;
+        border-radius: 0.5rem;
+        color: #333;
+        padding: 0.5rem 1rem;
+        transition: all 0.15s ease;
+    }
+    .form-control::placeholder { color: #888; }
+    .form-control:focus {
+        background: rgba(255,255,255,1);
+        border-color: #4b6cb7;
+        box-shadow: 0 0 0 0.2rem rgba(75,108,183,0.25);
+        outline: none;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn-primary {
+        background: linear-gradient(90deg, #4b6cb7, #8a2be2);
+        border: none;
+        color: #fff;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+        background: rgba(255,255,255,0.9);
+        color: #333;
+        border: 1px solid #ccc;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,1); }
+
+    /* ---------- Tables ---------- */
+    .table {
+        background: rgba(255,255,255,0.95);
+        color: #333;
+        border-radius: 0.8rem;
+        overflow: hidden;
+    }
+    .table th, .table td { color: #333; vertical-align: middle; }
+    .table thead { background: rgba(245,245,245,0.95); }
+
+    /* ---------- Headings ---------- */
+    h1, h2, h3, h4, h5, h6 { color: #333; }
+
+    /* ---------- Navbar ---------- */
+    .navbar, .nav-link { color: #333 !important; }
+    .navbar a:hover { color: #4b6cb7 !important; }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+        background: rgba(255,255,255,0.85);
+        backdrop-filter: blur(8px);
+        border-radius: 1rem;
+        padding: 1rem;
+        color: #333;
+    }
+    .sidebar a {
+        color: #333;
+        text-decoration: none;
+        display: block;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 0.3rem;
+        transition: all 0.15s ease;
+    }
+    .sidebar a:hover { background: rgba(75,108,183,0.05); color: #4b6cb7; }
+
+    /* ---------- Labels & Text ---------- */
+    label, span, p, small { color: #333; }
+
+    /* ---------- Registration Form ---------- */
+    .registration-card {
+        max-width: 700px;
+        margin: 2rem auto;
+        background: rgba(255,255,255,0.9);
+        padding: 3rem;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        color: #333;
+    }
+    </style>
+    {% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light py-3">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'main_dashboard' %}">EventMgmt</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-5">
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

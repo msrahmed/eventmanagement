@@ -1,0 +1,28 @@
+{% extends 'events/base.html' %}
+{% block title %}Create Unit{% endblock %}
+
+{% block content %}
+<h2>Create Organization Unit</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label">Unit Name</label>
+        <input type="text" name="name" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Parent Unit</label>
+        <select name="parent" class="form-control">
+            <option value="">None</option>
+            {% for u in units %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Assign Unit Admin</label>
+        <select name="admin" class="form-control">
+            <option value="">None</option>
+            {% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Unit</button>
+</form>
+{% endblock %}

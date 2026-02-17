@@ -1,0 +1,35 @@
+{% extends 'events/base.html' %}
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<h2>Edit User: {{ user_obj.username }}</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" value="{{ user_obj.username }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ user_obj.email }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password (leave blank to keep)</label>
+        <input type="password" name="password" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Organization Unit</label>
+        <select name="org_unit" class="form-control">
+            <option value="">None</option>
+            {% for unit in units %}
+                <option value="{{ unit.id }}" {% if user_obj.org_unit == unit %}selected{% endif %}>{{ unit.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" name="is_superuser" class="form-check-input" id="superuserCheck" {% if user_obj.is_superuser %}checked{% endif %}>
+        <label class="form-check-label" for="superuserCheck">Superuser</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Update User</button>
+</form>
+{% endblock %}

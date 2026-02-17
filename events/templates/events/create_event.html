@@ -1,0 +1,171 @@
+{% extends 'events/base.html' %}
+{% block title %}Create Event{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f0f4f8;
+        color: #222;
+    }
+    .card {
+        backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 1rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        border: none;
+    }
+    .btn-primary {
+        background: linear-gradient(90deg,#4b6cb7,#182848);
+        border: none;
+        color: #fff;
+    }
+    .form-control {
+        background: rgba(255,255,255,0.95);
+        border: 1px solid rgba(0,0,0,0.15);
+        color: #222;
+        border-radius: 0.5rem;
+    }
+    .form-control:focus {
+        background: rgba(255,255,255,1);
+        color: #222;
+        box-shadow: 0 0 0 0.2rem rgba(75,108,183,0.25);
+    }
+    .remove-field {
+        cursor: pointer;
+        font-weight: bold;
+        color: #c00;
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card p-4">
+    <h2 class="mb-4">Create Event</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Image</label>
+            <input type="file" name="image" class="form-control">
+        </div>
+
+        <hr>
+        <h4>Event Form Fields</h4>
+        <div id="form-fields-container">
+            <!-- Dynamic fields will appear here -->
+        </div>
+        <button type="button" id="add-field-btn" class="btn btn-secondary mb-3">+ Add Field</button>
+        <div>
+            <button type="submit" class="btn btn-primary">Create Event</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('form-fields-container');
+    const addBtn = document.getElementById('add-field-btn');
+
+    const FIELD_TYPES = [
+        { value: 'text', label: 'Text' },
+        { value: 'long_text', label: 'Long Text' },
+        { value: 'number', label: 'Number' },
+        { value: 'date', label: 'Date' },
+        { value: 'email', label: 'Email' },
+        { value: 'file', label: 'File / Image' },
+        { value: 'select', label: 'Dropdown / Select' }
+    ];
+
+    function createFieldRow() {
+        const fieldRow = document.createElement('div');
+        fieldRow.classList.add('row', 'mb-3', 'align-items-end');
+
+        // Field Name
+        const colName = document.createElement('div');
+        colName.classList.add('col-md-4');
+        colName.innerHTML = `
+            <label class="form-label">Field Name</label>
+            <input type="text" name="field_name[]" class="form-control" required>
+        `;
+        fieldRow.appendChild(colName);
+
+        // Field Type
+        const colType = document.createElement('div');
+        colType.classList.add('col-md-3');
+        const selectHTML = FIELD_TYPES.map(ft => `<option value="${ft.value}">${ft.label}</option>`).join('');
+        colType.innerHTML = `
+            <label class="form-label">Type</label>
+            <select name="field_type[]" class="form-control field-type-select">
+                ${selectHTML}
+            </select>
+        `;
+        fieldRow.appendChild(colType);
+
+        // Options (for select type)
+        const colOptions = document.createElement('div');
+        colOptions.classList.add('col-md-3');
+        colOptions.innerHTML = `
+            <label class="form-label">Options (comma separated)</label>
+            <input type="text" name="field_options[]" class="form-control options-input" disabled>
+        `;
+        fieldRow.appendChild(colOptions);
+
+        // Required
+        const colRequired = document.createElement('div');
+        colRequired.classList.add('col-md-1');
+        colRequired.innerHTML = `
+            <div class="form-check mt-4">
+                <input type="checkbox" name="field_required[]" class="form-check-input" checked>
+                <label class="form-check-label">Required</label>
+            </div>
+        `;
+        fieldRow.appendChild(colRequired);
+
+        // Remove button
+        const colRemove = document.createElement('div');
+        colRemove.classList.add('col-md-1');
+        colRemove.innerHTML = `<span class="remove-field">&times;</span>`;
+        colRemove.querySelector('.remove-field').addEventListener('click', () => {
+            container.removeChild(fieldRow);
+        });
+        fieldRow.appendChild(colRemove);
+
+        // Enable options input only if type is select
+        const typeSelect = fieldRow.querySelector('.field-type-select');
+        const optionsInput = fieldRow.querySelector('.options-input');
+
+        // Fix: Proper event listener
+        typeSelect.addEventListener('change', function() {
+            if (this.value === 'select') {
+                optionsInput.disabled = false;
+                optionsInput.placeholder = "e.g. Option 1, Option 2, Option 3";
+            } else {
+                optionsInput.disabled = true;
+                optionsInput.value = ''; // Clear value when not select
+                optionsInput.placeholder = "Only for select fields";
+            }
+        });
+
+        return fieldRow;
+    }
+
+    addBtn.addEventListener('click', function() {
+        container.appendChild(createFieldRow());
+    });
+});
+</script>
+{% endblock %}

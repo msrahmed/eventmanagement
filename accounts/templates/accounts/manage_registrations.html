@@ -1,0 +1,138 @@
+{% extends 'events/base.html' %}
+{% block title %}Registrations Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f0f4f8;
+        color: #222;
+    }
+    .card, .stats-card {
+        backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 1rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        border: none;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+    }
+    table {
+        background: rgba(255,255,255,0.85);
+        border-radius: 0.8rem;
+    }
+    th, td {
+        vertical-align: middle !important;
+    }
+    .btn-primary {
+        background: linear-gradient(90deg,#4b6cb7,#182848);
+        border: none;
+        color: #fff;
+    }
+    .form-control {
+        background: rgba(255,255,255,0.95);
+        border: 1px solid rgba(0,0,0,0.15);
+        color: #222;
+        border-radius: 0.5rem;
+    }
+    .form-control:focus {
+        background: rgba(255,255,255,1);
+        color: #222;
+        box-shadow: 0 0 0 0.2rem rgba(75,108,183,0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Registrations Dashboard</h2>
+
+<div class="mb-3 d-flex justify-content-end">
+    <a href="{% url 'export_registrations_excel' %}?event={{ selected_event }}&unit={{ selected_unit }}"
+       class="btn btn-success">Export Excel</a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    {% for event_stat in stats %}
+    <div class="col-md-3">
+        <div class="stats-card text-center">
+            <h5>{{ event_stat.event.title }}</h5>
+            <p><strong>{{ event_stat.total }}</strong> registrations</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Filter by Event</label>
+            <select name="event" class="form-control">
+                <option value="">All Events</option>
+                {% for e in events %}
+                <option value="{{ e.id }}" {% if selected_event|default:'' == e.id|stringformat:"s" %}selected{% endif %}>{{ e.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Filter by Unit</label>
+            <select name="unit" class="form-control">
+                <option value="">All Units</option>
+                {% for u in units %}
+                <option value="{{ u.id }}" {% if selected_unit|default:'' == u.id|stringformat:"s" %}selected{% endif %}>{{ u.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+        </div>
+    </form>
+</div>
+
+<!-- Registrations Table -->
+<div class="card">
+    <table class="table table-hover table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Event</th>
+                <th>Preferred Unit</th>
+                <th>Registered At</th>
+                <th>Responses</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in registrations %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ reg.event.title }}</td>
+                <td>{% if reg.preferred_center %}{{ reg.preferred_center.name }}{% else %}-{% endif %}</td>
+                <td>{{ reg.registered_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <ul class="list-unstyled mb-0">
+                        {% for key, value in reg.responses.items %}
+                        <li>
+                            <strong>{{ key }}:</strong>
+                            {% if value.is_image %}
+                                <br>
+                                <img src="/media/{{value.url}}"
+                                     width="90"
+                                     style="border-radius:8px; object-fit:cover; margin-top:4px;">
+
+                            {% else %}
+                                {{ value.text }}
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No registrations found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

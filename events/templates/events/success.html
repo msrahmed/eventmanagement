@@ -1,0 +1,10 @@
+{% extends "events/base.html" %}
+{% block title %}Registration Submitted{% endblock %}
+
+{% block content %}
+<div class="card text-center mx-auto" style="max-width: 600px; padding: 2rem;">
+    <h2 class="mb-3">Thank you for registering!</h2>
+    <p>Your registration has been submitted successfully. We look forward to seeing you at the event.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary mt-3">Back to Home</a>
+</div>
+{% endblock %}

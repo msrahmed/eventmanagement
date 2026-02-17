@@ -1,0 +1,47 @@
+{% extends 'events/base.html' %}
+{% block title %}Unit Dashboard{% endblock %}
+
+{% block content %}
+<h2>{{ unit.name }} - Dashboard</h2>
+
+<div class="card text-bg-success p-3 mb-4">
+    <h4>Total Registrations</h4>
+    <h2>{{ total_registrations }}</h2>
+</div>
+
+<h4>Registrations by Event</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stat in event_stats %}
+        <tr>
+            <td>{{ stat.event__title }}</td>
+            <td>{{ stat.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4">Recent Registrations</h4>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Registered At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reg in registrations %}
+        <tr>
+            <td>{{ reg.event.title }}</td>
+            <td>{{ reg.registered_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
